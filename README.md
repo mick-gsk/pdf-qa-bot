@@ -1,16 +1,34 @@
 # PDF Q&A Bot
 
-[![CI](https://github.com/mick-gsk/pdf-qa-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/mick-gsk/pdf-qa-bot/actions/workflows/ci.yml)
+Ask a question about a PDF and see the page that supports the answer.
+By default, the bot quotes matching sentences from your documents. You can also
+[connect a language model](#configuration) to write answers from those passages.
 
-Upload PDFs, ask questions in plain language, and get answers that cite the exact page they came from.
-Every number, date and quote in an answer is checked against the cited page before it is shown.
-If the answer is not in your documents, the bot says so instead of guessing.
+## Try it with the employee handbook
+
+Use Python 3.10+ and Git. The sample runs locally without a model or API key.
+The commands below use Bash. In Windows PowerShell, replace the activation line
+with `.venv\Scripts\Activate.ps1`.
+
+```bash
+git clone https://github.com/mick-gsk/pdf-qa-bot.git
+cd pdf-qa-bot
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+pdfqa --index sample.json index examples/employee-handbook.pdf
+pdfqa --index sample.json ask "How many vacation days do full-time employees get?"
+```
+
+Look for **28 vacation days per calendar year** and **employee-handbook.pdf, p. 1**.
+[Check the source](examples/employee-handbook.pdf) or try a question about part-time employees.
+
+To try the browser interface, run `python -m uvicorn pdfqa.api:app`, open
+[localhost:8000](http://localhost:8000) and upload the sample PDF there.
+The web app uses its own default index. For a local-only run, keep
+`LLM_PROVIDER=none` and `EMBEDDINGS=none` if you have provider keys configured.
 
 ![Demo: two PDFs uploaded, three questions asked; checked values are underlined, and the question the documents do not cover is refused](docs/demo.gif)
-
-Typical uses: an internal assistant for HR handbooks and policies, a support bot for product manuals,
-or quick answers from contracts and reports. The demo runs without an API key, in the extractive mode
-described below.
 
 ## What it does
 
@@ -29,20 +47,7 @@ described below.
   are exact.
 - Answer quality is measured with a question set (`pdfqa eval`), and CI prints the result on every push.
 
-## Quick start
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[anthropic,openai,dev]"
-
-cp .env.example .env           # optional: add an API key
-uvicorn pdfqa.api:app --reload # open http://localhost:8000
-```
-
-Drop the PDFs from `examples/` onto the page and ask, for example
-*"What is the hotel limit in Paris?"* or *"What does error E03 mean?"*
-
-### Docker
+## Docker
 
 ```bash
 docker build -t pdf-qa-bot .
